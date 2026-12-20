@@ -43,7 +43,9 @@ def encode(d):
         out = bytearray(2 * n)
         out[::2] = d
         out[1::2] = b"1" * n
-        return re.sub(rb"(?P<c>[a-z])1(?:(?P=c)1)+", fix, bytes(out))
+        # re.sub accepts the bytearray directly; no extra copy of the
+        # interleaved buffer before the collapse pass.
+        return re.sub(rb"(?P<c>[a-z])1(?:(?P=c)1)+", fix, out)
     tokens = [[]] * 97 + [[bytes([c]) + str(k).encode() for k in range(19)]
                            for c in range(97, 123)] + [[]] * 5
     if e > 0.90:
